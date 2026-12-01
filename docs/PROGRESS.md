@@ -294,3 +294,6 @@ Each phase appends a summary of at most 15 lines.
   assistance application or collector dispute gets a check-back date (HIPAA 30 days for records, 60 days for an
   appeal decision on care already given, practical defaults elsewhere), the next step if nothing happens, and a
   calendar reminder. Stored only on the device. English and Spanish.
+- R2 v2 phone-style images: gemma-4-31b-it extracts 97.1% of fields (hard level 72.6%); our local reader 43.9%
+  (hard 9.8%). With the rules on top: errors caught 86% vs 59%, amount due right 71% vs 12%. The local reader
+  needs deskew and perspective correction before photos can be trusted (research/r2/REPORT.md).

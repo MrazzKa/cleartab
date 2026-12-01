@@ -195,3 +195,30 @@ unknown problems. Real bills (R3, phone photos) are the next test.
 Synthetic cases from one hospital and one insurer; one error per case; text versions are cleaner than real bills;
 free-tier settings (qwen without reasoning) understated qwen (see the Jetstream2 rerun); a single prompt; no human baseline yet (R3 adds
 one).
+
+## R2 v2: field extraction on clean and phone-style images (2026-12-01, exploratory)
+Framing agreed with the advisor on Nov 17: the reader extracts structured fields and the fixed rules check them. Same
+100 confirmatory cases (seed 20261111). Fields scored: EOB "you owe" total, bill balance and payments, line counts,
+and per line billed, allowed, copay, deductible, coinsurance, plan paid, you owe, codes, bill amounts and units
+(3,497 fields in all; `python -m research.r2.extraction`). Phone-style copies: `python -m research.r2.degrade`
+(level "phone": up to 4 degrees tilt, 4% perspective, side shadow, blur 0.4-1.2 px, noise, JPEG quality 55-80;
+level "hard": up to 8 degrees, 8%, blur 1-2 px, JPEG 35-55; seeds 20261201 and 20261202).
+
+| Images | Reader | Fields right | Cases with every field right | Errors caught (of 80) | Clean passed (of 20) | Amount due right (of 100) |
+|---|---|---|---|---|---|---|
+| clean | gemma-4-31b-it (Jetstream2) | 100% (3,497) | 100 | 80 | 20 | 100 |
+| clean | ClearTab local reader (text recognition + layout rules, no AI) | 100% (3,497) | 100 | 80 | 20 | 100 |
+| phone | gemma-4-31b-it | 97.1% (3,396) | 65 | 69 | 20 | 71 |
+| phone | local reader | 43.9% (1,536) | 3 | 47 | 7 | 12 |
+| hard | gemma-4-31b-it | 72.6% (2,537) | 25 | 58 | 10 | 54 |
+| hard | local reader | 9.8% (342) | 0 | 18 | 13 | 1 |
+
+(Errors caught and clean passed are the rule engine's results on each reader's fields: sensitivity 0.863 / 0.588 /
+0.725 / 0.225 times 80, specificity times 20. Unreadable cases count as failures: 1, 28, 22 and 3 cases.)
+
+Reading: clean renders do not separate the readers; photos do. The language model keeps most fields on ordinary
+phone-style photos, while our layout rules, which group text into rows by position, break when the page is tilted
+or warped. This is the gap the paper can measure, and it is a product problem: the public site reads documents with
+the local reader for privacy, so phone photos need straightening before text recognition (deskew and perspective
+correction), and the app should keep asking people to confirm every line and prefer the insurer's PDF. These are
+synthetic distortions of one template, not real photos; a set of real phone photos of printed samples is next.
