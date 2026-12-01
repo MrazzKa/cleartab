@@ -451,6 +451,7 @@ def test_itemized_request_is_the_first_step_when_nothing_is_confirmed():
     r = run_check(CheckRequest(context={"coverage": "insured"},
                                bill={"provider_type": "facility", "balance_due": 812.40, "lines": []}))
     assert "itemized bill" in r.letter and any("itemized bill" in s for s in r.call_script)
+    assert "45 CFR 164.524" in r.letter and any("HIPAA" in s for s in r.call_script)
     eob = {"lines": [{"description": "Office visit", "service_date": "2026-02-20", "code": "10060", "billed": 250,
                       "allowed": 120, "plan_paid": 96, "coinsurance": 24, "you_owe": 24},
                      {"description": "Office visit", "service_date": "2026-02-27", "code": "99213", "billed": 250,

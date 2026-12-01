@@ -46,6 +46,8 @@ SOURCES = {
                        "ground/rates/ground-ambulance-rate-schedule.pdf"),
     "global_surgery": ("CMS, Global Surgery booklet (MLN907166, December 2025)",
                        "https://www.cms.gov/files/document/mln907166-global-surgery-booklet.pdf"),
+    "hipaa_access": ("HHS, Individuals' right under HIPAA to access their health information (45 CFR 164.524)",
+                     "https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/access/index.html"),
     "ahcccs_billing": ("Arizona Administrative Code R9-22-702, charges to AHCCCS members",
                        "https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R9-22-702"),
     "qmb_billing": ("CMS MLN7936176, Prohibition on billing Qualified Medicare Beneficiaries (Sept 2025)",

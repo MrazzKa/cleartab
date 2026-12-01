@@ -101,6 +101,9 @@ def itemized_request(req: CheckRequest) -> tuple[str, list[str]]:
         "Before I pay this bill, I would like to review the charges. Please send me an itemized bill that lists, "
         "for each charge, the CPT or HCPCS code, the revenue code, the date of service, the units and the amount.",
         "",
+        "Under the HIPAA Privacy Rule (45 CFR 164.524), I also have the right to my billing and payment records, "
+        "which are part of my designated record set. Please send them to me; the rule generally gives you 30 days "
+        "to respond.", "",
         "Please also tell me whether this bill was sent to my insurance, and whether you screened this account for "
         "your financial assistance policy.", "",
         "Please put this account on hold until I receive the itemized bill, and do not send it to collections "
@@ -110,6 +113,8 @@ def itemized_request(req: CheckRequest) -> tuple[str, list[str]]:
         "Have ready: the bill, your insurance card, a pen.",
         "Say: 'I'm calling about account [Account number]. Before I pay, I'd like an itemized bill with the CPT "
         "codes, revenue codes, dates and units for each charge.'",
+        "If they hesitate, say: 'Under HIPAA I have the right to my billing records. Where do I send a written "
+        "request?'",
         "Ask: 'Was this bill sent to my insurance?'",
         "Ask: 'Can you put the account on hold until I get the itemized bill?'",
         "Ask: 'Do you have a financial assistance program, and can you screen my account for it?'",
