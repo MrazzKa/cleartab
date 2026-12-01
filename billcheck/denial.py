@@ -192,6 +192,7 @@ class DenialResult:
     reasons: list[str]                       # keys, best first
     deadlines: list[Deadline] = field(default_factory=list)
     emergency_note: bool = False
+    pre_service_steps: list[str] = field(default_factory=list)
     letter: str = ""
     call_script: list[str] = field(default_factory=list)
     sources: list[tuple[str, str]] = field(default_factory=list)
@@ -286,8 +287,23 @@ def call_script(reason_keys: list[str]) -> list[str]:
             "Ask: \"Please note on my account that I am disputing this claim.\""]
 
 
+PRE_SERVICE_STEPS = [
+    "Ask your doctor's office to request a peer-to-peer review: your doctor talks directly with the insurer's "
+    "reviewer. Sometimes a pre-approval denial is resolved this way before a formal appeal.",
+    "Ask your doctor for a letter of medical necessity that answers the exact reason in the denial, with your "
+    "records and the guidelines your doctor followed.",
+    "For care you have not had yet, the insurer must decide a standard appeal within 30 days.",
+    "If waiting could seriously harm your health, ask for an urgent (expedited) appeal: the insurer must decide as "
+    "fast as your condition requires, and within 4 business days. You can ask for an expedited external review at "
+    "the same time; it is decided within 72 hours.",
+    "Ask whether a covered alternative exists (another drug, test or place of care) while the appeal runs.",
+    "Do not get the care on the assumption it will be paid. If you choose to go ahead, ask the provider for the "
+    "self-pay price and a written estimate first.",
+]
+
+
 def explain(text: str, codes: list[str] | None = None, plan: str = "unknown", notice_date: date | None = None,
-            emergency: bool = False) -> DenialResult:
+            emergency: bool = False, pre_service: bool = False) -> DenialResult:
     plan = plan if plan in PLANS else "unknown"
     keys = classify(text, codes)
     if emergency and "out_of_network" in keys:
@@ -297,8 +313,15 @@ def explain(text: str, codes: list[str] | None = None, plan: str = "unknown", no
     used = {d.source for d in dl} | ({"nsa"} if emergency or "out_of_network" in keys else set())
     if codes or GROUP_CODE.search(text or ""):
         used.add("carc")
-    return DenialResult(reasons=keys, deadlines=dl, emergency_note=emergency, letter=letter(keys, plan, emergency),
-                        call_script=call_script(keys), sources=[SOURCES[s] for s in SOURCES if s in used])
+    if pre_service and "prior_auth" not in keys and "medical_necessity" not in keys:
+        keys.insert(0, "prior_auth")
+    steps = PRE_SERVICE_STEPS if pre_service and plan in ("job", "marketplace", "student", "unknown") else (
+        PRE_SERVICE_STEPS[:2] + PRE_SERVICE_STEPS[4:] if pre_service else [])
+    if pre_service and plan in ("job", "marketplace", "student", "unknown"):
+        used |= {"internal", "external"}
+    return DenialResult(reasons=keys, deadlines=dl, emergency_note=emergency, pre_service_steps=steps,
+                        letter=letter(keys, plan, emergency), call_script=call_script(keys),
+                        sources=[SOURCES[s] for s in SOURCES if s in used])
 
 
 def reason_info(keys: list[str] | None = None) -> list[dict]:

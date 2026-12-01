@@ -281,3 +281,12 @@ Each phase appends a summary of at most 15 lines.
   (A.A.C. R9-22-702); QMB members may not be billed Medicare cost sharing by any Medicare provider (CMS MLN7936176,
   Sept 2025). Warning with the balance at stake, a letter paragraph citing the rule, Spanish text.
 - Tests: 57 passed (1 needs the database); ruff, eslint and tsc clean.
+
+## Denial before care, extraction benchmark started (2026-12-01)
+- "My insurer said no" now has a "care not yet given" path: peer-to-peer review, letter of medical necessity, 30-day
+  decision for care not yet given, urgent appeal (within 4 business days) and expedited external review (72 hours),
+  covered alternatives. English and Spanish.
+- R2 v2 (paper with Dr. Li: extraction framing): research/r2/extraction.py scores every extracted field against the
+  ground truth. On clean rendered images both gemma-4-31b-it and our non-AI reader extract 100% of fields
+  (3,497 of 3,497 on the confirmatory set), so clean images do not separate the readers. research/r2/degrade.py
+  makes reproducible phone-style copies (rotation, perspective, shadow, blur, noise, JPEG) at two levels.

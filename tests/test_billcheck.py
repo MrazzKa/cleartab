@@ -511,3 +511,13 @@ def test_protected_billing_ahcccs_and_qmb():
     assert not any(x.rule in ("ahcccs_billing", "qmb_billing") for x in none.findings)
     zero = check(CheckRequest(context=Context(program="ahcccs"), bill=Bill(provider_type="facility", balance_due=0)))
     assert not any(x.rule == "ahcccs_billing" for x in zero.findings)
+
+
+def test_denial_before_care_adds_peer_to_peer_and_urgent_steps():
+    from billcheck import denial
+    r = denial.explain("Not approved", plan="job", pre_service=True)
+    assert r.reasons[0] == "prior_auth"
+    assert any("peer-to-peer" in s for s in r.pre_service_steps) and any("72 hours" in s for s in r.pre_service_steps)
+    m = denial.explain("Not approved", plan="medicare", pre_service=True)
+    assert m.pre_service_steps and not any("72 hours" in s for s in m.pre_service_steps)
+    assert denial.explain("Not approved", plan="job").pre_service_steps == []

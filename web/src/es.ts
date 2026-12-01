@@ -494,4 +494,13 @@ export const ES: Record<string, string> = {
   "No / not sure": "No / no estoy seguro",
   "AHCCCS": "AHCCCS",
   "Medicare + QMB": "Medicare + QMB",
+  // Denial before care
+  "Ask your doctor's office to request a peer-to-peer review: your doctor talks directly with the insurer's reviewer. Sometimes a pre-approval denial is resolved this way before a formal appeal.": "Pida al consultorio de su médico que solicite una revisión entre pares (peer-to-peer): su médico habla directamente con el revisor de la aseguradora. A veces una negación de aprobación previa se resuelve así antes de una apelación formal.",
+  "Ask your doctor for a letter of medical necessity that answers the exact reason in the denial, with your records and the guidelines your doctor followed.": "Pida a su médico una carta de necesidad médica que responda al motivo exacto de la negación, con sus expedientes y las guías que siguió su médico.",
+  "For care you have not had yet, the insurer must decide a standard appeal within 30 days.": "Para atención que aún no ha recibido, la aseguradora debe decidir una apelación estándar en 30 días.",
+  "If waiting could seriously harm your health, ask for an urgent (expedited) appeal: the insurer must decide as fast as your condition requires, and within 4 business days. You can ask for an expedited external review at the same time; it is decided within 72 hours.": "Si esperar podría dañar gravemente su salud, pida una apelación urgente (acelerada): la aseguradora debe decidir tan rápido como lo requiera su condición, y en un máximo de 4 días hábiles. Al mismo tiempo puede pedir una revisión externa acelerada; se decide en 72 horas.",
+  "Ask whether a covered alternative exists (another drug, test or place of care) while the appeal runs.": "Pregunte si existe una alternativa cubierta (otro medicamento, examen o lugar de atención) mientras se resuelve la apelación.",
+  "Do not get the care on the assumption it will be paid. If you choose to go ahead, ask the provider for the self-pay price and a written estimate first.": "No reciba la atención dando por hecho que se pagará. Si decide hacerlo, pida antes al proveedor el precio de pago propio y un estimado por escrito.",
+  "I haven’t had this care yet (the insurer refused to approve it)": "Todavía no he recibido esta atención (la aseguradora no la aprobó)",
+  "Care you haven’t had yet": "Atención que aún no ha recibido",
 }

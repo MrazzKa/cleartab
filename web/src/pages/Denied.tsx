@@ -79,6 +79,7 @@ export default function Denied() {
   const [plan, setPlan] = useState('unknown')
   const [notice, setNotice] = useState('')
   const [emergency, setEmergency] = useState(false)
+  const [preService, setPreService] = useState(false)
   const [res, setRes] = useState<DenialResponse | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -88,7 +89,7 @@ export default function Denied() {
   const go = async () => {
     setError(''); setBusy(true)
     try {
-      setRes(await api.denial({ text, reason, plan, notice_date: notice || null, emergency }))
+      setRes(await api.denial({ text, reason, plan, notice_date: notice || null, emergency, pre_service: preService }))
       setStep(3)
     } catch (e) { setError((e as Error).message) } finally { setBusy(false) }
   }
@@ -142,6 +143,7 @@ export default function Denied() {
             <input type="date" value={notice} onChange={(e) => setNotice(e.target.value)} />
           </label>
           <label className="check"><input type="checkbox" checked={emergency} onChange={(e) => setEmergency(e.target.checked)} /> {t('This was emergency care')}</label>
+          <label className="check"><input type="checkbox" checked={preService} onChange={(e) => setPreService(e.target.checked)} /> {t('I haven’t had this care yet (the insurer refused to approve it)')}</label>
           <div><button type="button" disabled={busy} onClick={go}>{t('Show what to do')}</button></div>
           {busy && <p className="muted">{t('Checking…')}</p>}
           {error && <p className="error-box" role="alert">{error}</p>}
@@ -169,6 +171,13 @@ export default function Denied() {
           {res.reasons[0] && <ReasonCard r={res.reasons[0]} main />}
           {res.emergency_note && (
             <p className="action">{t('Emergency care: your plan may not require prior approval for it, and an out-of-network emergency room must be covered at your in-network cost share (No Surprises Act).')}</p>
+          )}
+
+          {res.pre_service_steps.length > 0 && (
+            <section className="card stack">
+              <h2>{t('Care you haven’t had yet')}</h2>
+              <ol className="steps">{res.pre_service_steps.map((x) => <li key={x}>{t(x)}</li>)}</ol>
+            </section>
           )}
 
           <section className="card stack">

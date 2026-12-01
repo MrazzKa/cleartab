@@ -132,7 +132,7 @@ export interface DenialReason {
 export interface DenialResponse {
   reasons: DenialReason[]
   deadlines: { label: string; date: string | null; note: string; source: string }[]
-  letter: string; call_script: string[]; emergency_note: boolean
+  letter: string; call_script: string[]; emergency_note: boolean; pre_service_steps: string[]
   sources: { title: string; url: string }[]
 }
 
@@ -165,7 +165,7 @@ export const api = {
   plans: () => call<{ plans: string[] }>('/plans').then((x) => x.plans.filter((p) => p !== 'cash')),
   assistance: (household_size: number, annual_income: number, coverage: string, hospital_system?: string, lang = 'en') =>
     call<AssistanceResponse>('/assistance', post({ household_size, annual_income, coverage, hospital_system, lang })),
-  denial: (req: { text: string; reason: string | null; plan: string; notice_date: string | null; emergency: boolean }) =>
+  denial: (req: { text: string; reason: string | null; plan: string; notice_date: string | null; emergency: boolean; pre_service: boolean }) =>
     call<DenialResponse>('/denial', post(req)),
   collections: (req: { sender: string; first_notice: string | null; service_date: string | null; interest_rate: number | null;
     amount: number | null; nonprofit: string; insured: string }) => call<CollectionResponse>('/collections', post(req)),

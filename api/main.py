@@ -280,19 +280,21 @@ class DenialRequest(_BaseModel):
     plan: str = "unknown"
     notice_date: _date | None = None
     emergency: bool = False
+    pre_service: bool = False          # the insurer refused to approve care not yet given
 
 
 @app.post("/denial")
 def denial_explain(req: DenialRequest):
     """What a claim denial means, what to do and the appeal deadlines. The printed reason is used for this answer
     only; never logged or stored."""
-    res = denial.explain(req.text, req.codes, req.plan, req.notice_date, req.emergency)
+    res = denial.explain(req.text, req.codes, req.plan, req.notice_date, req.emergency, req.pre_service)
     if req.reason in denial.BY_KEY:
         res.reasons = [req.reason] + [k for k in res.reasons if k != req.reason]
         res.letter = denial.letter(res.reasons, req.plan, req.emergency)
         res.call_script = denial.call_script(res.reasons)
     return {"reasons": denial.reason_info(res.reasons), "deadlines": res.deadlines, "letter": res.letter,
             "call_script": res.call_script, "emergency_note": res.emergency_note,
+            "pre_service_steps": res.pre_service_steps,
             "sources": [{"title": t, "url": u} for t, u in res.sources]}
 
 
