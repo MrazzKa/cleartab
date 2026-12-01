@@ -325,8 +325,9 @@ Must not say, or must say carefully:
 - **"AI can't check bills."** Not supported: the best model alone found every planted error in our test; the
   difference was the amount owed (12 of 100 wrong) and other models' mistakes. All test bills were synthetic, from one
   template, one hospital and one insurer, with one error each, and the prompt listed the error kinds.
-- **Accuracy on real bills.** Not measured beyond our test on 4 real, anonymized EOBs. Phone photos (angle, light,
-  folds) are not systematically tested. Say "tested on sample documents and a few real statements".
+- **Accuracy on real bills.** Not measured beyond our test on 4 real, anonymized EOBs. On synthetic phone-style
+  photos (Dec 1), our non-AI reader extracted only 44% of fields (the AI model 97%), so do not claim that the app
+  reads phone photos reliably yet. Say "reads PDFs and clear scans; for photos, check every line".
 - **Rules engine limits.** It checks only what it has rules for: EOB math, bill vs EOB, duplicates, CMS unit limits and
   code pairs, No Surprises Act, published hospital and ER rates, Medicare yardstick, global surgery period, Arizona
   ambulance rates, plan balances. It cannot judge medical necessity or coding quality, and it does not know a
