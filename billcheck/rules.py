@@ -799,6 +799,40 @@ class Checker:
                      action=("Ask what care you were billed for. If you declined care, ask them to treat the call as "
                              "gratuitous under A.R.S. 36-2239(K)."))
 
+    # ------------------------------------------------------------------ members who may not be billed
+    def protected_billing(self) -> None:
+        """AHCCCS members (A.A.C. R9-22-702) and Medicare QMB members (SSA 1902(n)(3)(B)) may not be billed except
+        in narrow cases, whatever the bill says."""
+        x, b = self.ctx, self.bill
+        if x.program == "none" or not b or (b.balance_due or 0) <= 0:
+            return
+        self.run.append("protected_billing")
+        if x.program == "ahcccs":
+            self.add(rule="ahcccs_billing", severity="warning",
+                     title="AHCCCS members usually can't be billed for covered care",
+                     explanation=("Arizona rules say a provider registered with AHCCCS must accept the payment from "
+                                  "AHCCCS or your health plan as payment in full. It may not ask you to pay, send you "
+                                  "to collections or report you to a credit bureau, except for a few cases: your "
+                                  "copay, a service you agreed in writing beforehand to pay for (not covered, not "
+                                  "authorized, or out of network), money your other insurance paid you, or if you "
+                                  "were not eligible on that date."),
+                     action=("Do not pay yet. Call the billing office, give them your AHCCCS ID, and ask them to "
+                             "bill your AHCCCS health plan. Ask whether you signed anything agreeing to pay. If they "
+                             "keep billing you, call your AHCCCS health plan's member services."),
+                     evidence={"bill_balance": b.balance_due}, amount_at_stake=b.balance_due,
+                     sources=[src("ahcccs_billing")])
+        elif x.program == "qmb":
+            self.add(rule="qmb_billing", severity="warning",
+                     title="With QMB, you may not be billed Medicare deductibles, coinsurance or copays",
+                     explanation=("People in the Qualified Medicare Beneficiary (QMB) program owe nothing for "
+                                  "Medicare cost sharing. Every Medicare provider must follow this, even one that "
+                                  "does not take Medicaid, and must refund what it collected. You cannot agree to "
+                                  "pay it. A small Medicaid copay may still apply."),
+                     action=("Do not pay the Medicare deductible or coinsurance. Tell the billing office you are a "
+                             "QMB and show your Medicaid or QMB card. If they keep billing you, call 1-800-MEDICARE."),
+                     evidence={"bill_balance": b.balance_due}, amount_at_stake=b.balance_due,
+                     sources=[src("qmb_billing")])
+
     # ------------------------------------------------------------------ documents the patient should have
     def paperwork(self) -> None:
         b = self.bill
@@ -820,7 +854,7 @@ class Checker:
                      action="Look for 'professional', a physician group name, or 'hospital services' on the bill.")
 
     # ------------------------------------------------------------------
-    BILL_TOTALS = ("balance_over_eob", "gfe_dispute")          # whole-bill differences
+    BILL_TOTALS = ("balance_over_eob", "gfe_dispute", "ahcccs_billing", "qmb_billing")          # whole-bill differences
     BILL_LINES = ("global_period_visit", "duplicate_line", "bill_line_not_on_eob", "mue_units", "ncci_pair",
                   "self_pay_over_cash", "ambulance_over_rate")
     EOB_SIDE = ("allowed_vs_published", "eob_denied", "er_rate_over", "oop_met_still_owe")   # decided by the insurer
@@ -847,7 +881,7 @@ class Checker:
         for step in (self.eob_arithmetic, self.plan_balances, self.bill_vs_eob, self.duplicates, self.units_mue,
                      self.code_pairs,
                      self.published, self.er_visit, self.medicare_yardstick, self.global_period, self.surprises,
-                     self.ambulance_rates, self.paperwork):
+                     self.ambulance_rates, self.protected_billing, self.paperwork):
             step()
         order = {"error": 0, "warning": 1, "info": 2, "ok": 3}
         self.findings.sort(key=lambda f: (order[f.severity], -(f.amount_at_stake or 0)))

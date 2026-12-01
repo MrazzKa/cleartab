@@ -75,6 +75,7 @@ class Context(BaseModel):
     provider_name: str | None = Field(None, max_length=120, description="hospital name as printed on the paper")
     insurer_name: str | None = Field(None, max_length=120, description="insurer or plan name as printed")
     network: Literal["in", "out", "unknown"] = "unknown"
+    program: Literal["none", "ahcccs", "qmb"] = "none"     # AHCCCS (Arizona Medicaid) or Medicare QMB member
     emergency: bool = False
     ambulance: Literal["none", "ground", "air"] = "none"
     ambulance_con: str | None = Field(None, max_length=10, description="ADHS certificate of necessity number")

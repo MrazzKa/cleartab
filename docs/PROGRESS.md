@@ -247,3 +247,53 @@ Each phase appends a summary of at most 15 lines.
   "allowed above published rate"). gpt-oss-120b 82.5% / 90% / 76%; gemma-4-31b-it 92.5% / 70% / 94%.
 - H4 ("AI alone is not enough") not supported by its fixed rule. Product keeps rules for privacy (no hosted model on
   real bills) and sourced findings; the comparison and the serving-limit effect are the paper result.
+
+## A1: "My insurer said no" (2026-11-16)
+- New door and page (#/denied): the reason printed on the EOB or denial letter (or one picked by hand) -> what it
+  means, the first thing to do, deadlines, a call script and an appeal letter. English and Spanish.
+- billcheck/denial.py: 11 reasons found by fixed rules from the printed words and CARC code numbers (X12 list is
+  copyrighted: only numbers are matched, explanations are ours). Reasons a call usually fixes (billing error, other
+  insurance, eligibility, late filing, duplicate, bundling) say so instead of sending people to an appeal.
+- Deadlines from official pages: ACA plans 180 days for the internal appeal and 4 months for external review
+  (HealthCare.gov; Arizona DIFI for state plans), AHCCCS 60 days (ACOM 444), Medicare: printed on the notice.
+  Emergency care: no prior approval and in-network cost share (No Surprises Act).
+- API POST /denial and GET /denial/reasons; nothing logged or stored. Tests: 56 passed; ruff, eslint, tsc clean.
+
+## B1: "A collector is after me" (2026-11-16)
+- New door and page (#/collections): who sent it (collector, provider, court), first-notice date, date of care,
+  amount and interest rate -> rights and next steps, and a dispute letter. English and Spanish.
+- billcheck/collection_letter.py: Regulation F dispute window (30 days after the validation notice; collection
+  stops until verification); Arizona Prop 209 interest cap for medical debt from care after Dec 5, 2022 (3% or the
+  one-year Treasury yield; upheld by the Court of Appeals in 2024); credit bureaus' voluntary medical debt policy
+  (under $500 not reported, one-year wait, paid removed; CFPB rule vacated July 2025); 501(r) 240-day assistance
+  window; court papers -> free legal aid (Step Up to Justice, AZLawHelp). Tests: 57 passed; lint and types clean.
+
+## R4: Arizona Marketplace denials and appeals (2026-11-16)
+- CMS Transparency in Coverage PUF (PY2027 = 2025 claims, PY2026 = 2024), python -m pipeline.tc_puf; outputs in
+  data/processed/r4_*.csv; report research/r4/REPORT.md. National 2024 check: 18.73% vs about 19% (KFF, MoneyGeek).
+- Arizona 2025: 16.1% of 8,988,391 in-network claims denied; 0.77 internal appeals per 100 denials; 40.2% of
+  appeals overturned (2024: 20.1%, 0.78, 30.4%). Insurer denial rates from about 10% to 50%.
+- The denial page shows the 2025 Arizona numbers with the CMS link.
+
+## "You can't be billed for this": AHCCCS and Medicare QMB (2026-12-01)
+- New question in the bill check (insured path): AHCCCS, Medicare + QMB, or neither.
+- Rule protected_billing: AHCCCS members may not be billed by registered providers except the listed exceptions
+  (A.A.C. R9-22-702); QMB members may not be billed Medicare cost sharing by any Medicare provider (CMS MLN7936176,
+  Sept 2025). Warning with the balance at stake, a letter paragraph citing the rule, Spanish text.
+- Tests: 57 passed (1 needs the database); ruff, eslint and tsc clean.
+
+## Denial before care, extraction benchmark started (2026-12-01)
+- "My insurer said no" now has a "care not yet given" path: peer-to-peer review, letter of medical necessity, 30-day
+  decision for care not yet given, urgent appeal (within 4 business days) and expedited external review (72 hours),
+  covered alternatives. English and Spanish.
+- R2 v2 (paper with Dr. Li: extraction framing): research/r2/extraction.py scores every extracted field against the
+  ground truth. On clean rendered images both gemma-4-31b-it and our non-AI reader extract 100% of fields
+  (3,497 of 3,497 on the confirmatory set), so clean images do not separate the readers. research/r2/degrade.py
+  makes reproducible phone-style copies (rotation, perspective, shadow, blur, noise, JPEG) at two levels.
+- My visits: follow-up log ("What I did and when to check back"). Each call, letter, records request, appeal,
+  assistance application or collector dispute gets a check-back date (HIPAA 30 days for records, 60 days for an
+  appeal decision on care already given, practical defaults elsewhere), the next step if nothing happens, and a
+  calendar reminder. Stored only on the device. English and Spanish.
+- R2 v2 phone-style images: gemma-4-31b-it extracts 97.1% of fields (hard level 72.6%); our local reader 43.9%
+  (hard 9.8%). With the rules on top: errors caught 86% vs 59%, amount due right 71% vs 12%. The local reader
+  needs deskew and perspective correction before photos can be trusted (research/r2/REPORT.md).

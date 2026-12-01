@@ -20,6 +20,7 @@ interface Answers {
   emergency?: boolean
   ambulance?: 'none' | 'ground' | 'air'
   network?: 'in' | 'out' | 'unknown'
+  program?: 'none' | 'ahcccs' | 'qmb'
   con?: string
   level?: 'als' | 'bls' | 'unknown'
   miles?: number | null
@@ -131,7 +132,7 @@ export default function BillCheck() {
     const insured = a.insured !== false
     const req: CheckRequest = {
       context: {
-        coverage: insured ? 'insured' : 'self_pay', network: a.network ?? 'unknown', emergency: !!a.emergency,
+        coverage: insured ? 'insured' : 'self_pay', network: a.network ?? 'unknown', program: insured ? a.program ?? 'none' : 'none', emergency: !!a.emergency,
         ambulance: a.ambulance ?? 'none', good_faith_estimate: insured ? null : a.gfe ?? null,
         ambulance_con: a.ambulance === 'ground' ? a.con || null : null, ambulance_level: a.level ?? 'unknown',
         ambulance_miles: a.miles ?? null, transported: a.ambulance === 'ground' ? a.transported ?? null : null,
@@ -278,6 +279,13 @@ export default function BillCheck() {
               <h2>{t('Was this provider in your insurance network?')}</h2>
               <Choice onPick={(v) => set({ network: v as Answers['network'] })} options={[['in', t('In network')], ['out', t('Out of network')], ['unknown', t("I don't know")]]} />
               {a.network && <p className="small muted">{t('Selected:')} {a.network === 'in' ? t('In network') : a.network === 'out' ? t('Out of network') : t("I don't know")}</p>}
+              <h2>{t('Do you have AHCCCS or Medicare with QMB?')}</h2>
+              <p className="small muted">{t('People with AHCCCS (Arizona Medicaid) or in the Medicare QMB program usually can’t be billed for covered care.')}</p>
+              <div className="seg" role="group" aria-label={t('Do you have AHCCCS or Medicare with QMB?')}>
+                {([['none', t('No / not sure')], ['ahcccs', t('AHCCCS')], ['qmb', t('Medicare + QMB')]] as const).map(([v, l]) => (
+                  <button key={v} type="button" aria-pressed={(a.program ?? 'none') === v} onClick={() => set({ program: v })}>{l}</button>
+                ))}
+              </div>
             </>
           )}
           <h2>{t('Was an ambulance involved?')}</h2>

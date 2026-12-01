@@ -23,6 +23,10 @@ ASK = {
                             "procedure, or explain why it was billed separately"),
     "plan_balance_math": "send me a statement of the amounts counted toward my deductible and out-of-pocket limit",
     "plan_balance_over": "send me a statement of the amounts counted toward my deductible and out-of-pocket limit",
+    "ahcccs_billing": ("bill my AHCCCS health plan instead and stop billing me, as Arizona Administrative Code "
+                       "R9-22-702 requires, or tell me which exception you rely on and send the document I signed"),
+    "qmb_billing": ("stop billing me for Medicare cost sharing and refund anything I paid, because I am a Qualified "
+                    "Medicare Beneficiary"),
 }
 TO_INSURER = {"allowed_vs_published", "eob_denied", "er_rate_over", "oop_met_still_owe", "plan_balance_math",
               "plan_balance_over"}
@@ -77,6 +81,12 @@ def statement(f: Finding) -> str:
                 f"procedure {e['procedure']} on {e['procedure_date']}.")
     if f.rule in ("plan_balance_math", "plan_balance_over"):
         return f.explanation
+    if f.rule == "ahcccs_billing":
+        return (f"I am an AHCCCS member, and your bill asks me to pay {m(e['bill_balance'])} for care that "
+                "AHCCCS covers.")
+    if f.rule == "qmb_billing":
+        return (f"I am enrolled in the Qualified Medicare Beneficiary (QMB) program, and your bill asks me to pay "
+                f"{m(e['bill_balance'])} in Medicare cost sharing.")
     return f.title + "."
 
 
@@ -91,6 +101,9 @@ def itemized_request(req: CheckRequest) -> tuple[str, list[str]]:
         "Before I pay this bill, I would like to review the charges. Please send me an itemized bill that lists, "
         "for each charge, the CPT or HCPCS code, the revenue code, the date of service, the units and the amount.",
         "",
+        "Under the HIPAA Privacy Rule (45 CFR 164.524), I also have the right to my billing and payment records, "
+        "which are part of my designated record set. Please send them to me; the rule generally gives you 30 days "
+        "to respond.", "",
         "Please also tell me whether this bill was sent to my insurance, and whether you screened this account for "
         "your financial assistance policy.", "",
         "Please put this account on hold until I receive the itemized bill, and do not send it to collections "
@@ -100,6 +113,8 @@ def itemized_request(req: CheckRequest) -> tuple[str, list[str]]:
         "Have ready: the bill, your insurance card, a pen.",
         "Say: 'I'm calling about account [Account number]. Before I pay, I'd like an itemized bill with the CPT "
         "codes, revenue codes, dates and units for each charge.'",
+        "If they hesitate, say: 'Under HIPAA I have the right to my billing records. Where do I send a written "
+        "request?'",
         "Ask: 'Was this bill sent to my insurance?'",
         "Ask: 'Can you put the account on hold until I get the itemized bill?'",
         "Ask: 'Do you have a financial assistance program, and can you screen my account for it?'",
