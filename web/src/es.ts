@@ -488,4 +488,10 @@ export const ES: Record<string, string> = {
   "Original hospital or provider": "Hospital o proveedor original",
   "In Arizona HealthCare.gov plans in 2025, insurers denied 1 in 6 in-network claims. Fewer than 1 in 100 denials were appealed, and 40% of appeals won.": "En los planes de HealthCare.gov de Arizona en 2025, las aseguradoras negaron 1 de cada 6 reclamaciones dentro de la red. Se apeló menos de 1 de cada 100 negaciones, y se ganó el 40% de las apelaciones.",
   "CMS data": "Datos de CMS",
+  // AHCCCS / QMB
+  "Do you have AHCCCS or Medicare with QMB?": "¿Tiene AHCCCS o Medicare con QMB?",
+  "People with AHCCCS (Arizona Medicaid) or in the Medicare QMB program usually can’t be billed for covered care.": "A las personas con AHCCCS (Medicaid de Arizona) o en el programa QMB de Medicare normalmente no se les puede cobrar por atención cubierta.",
+  "No / not sure": "No / no estoy seguro",
+  "AHCCCS": "AHCCCS",
+  "Medicare + QMB": "Medicare + QMB",
 }

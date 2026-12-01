@@ -44,6 +44,7 @@ export interface Context {
   provider_name?: string | null
   insurer_name?: string | null
   network: 'in' | 'out' | 'unknown'
+  program?: 'none' | 'ahcccs' | 'qmb'
   emergency: boolean
   ambulance: 'none' | 'ground' | 'air'
   ambulance_con?: string | null

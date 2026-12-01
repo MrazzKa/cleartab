@@ -23,6 +23,10 @@ ASK = {
                             "procedure, or explain why it was billed separately"),
     "plan_balance_math": "send me a statement of the amounts counted toward my deductible and out-of-pocket limit",
     "plan_balance_over": "send me a statement of the amounts counted toward my deductible and out-of-pocket limit",
+    "ahcccs_billing": ("bill my AHCCCS health plan instead and stop billing me, as Arizona Administrative Code "
+                       "R9-22-702 requires, or tell me which exception you rely on and send the document I signed"),
+    "qmb_billing": ("stop billing me for Medicare cost sharing and refund anything I paid, because I am a Qualified "
+                    "Medicare Beneficiary"),
 }
 TO_INSURER = {"allowed_vs_published", "eob_denied", "er_rate_over", "oop_met_still_owe", "plan_balance_math",
               "plan_balance_over"}
@@ -77,6 +81,12 @@ def statement(f: Finding) -> str:
                 f"procedure {e['procedure']} on {e['procedure_date']}.")
     if f.rule in ("plan_balance_math", "plan_balance_over"):
         return f.explanation
+    if f.rule == "ahcccs_billing":
+        return (f"I am an AHCCCS member, and your bill asks me to pay {m(e['bill_balance'])} for care that "
+                "AHCCCS covers.")
+    if f.rule == "qmb_billing":
+        return (f"I am enrolled in the Qualified Medicare Beneficiary (QMB) program, and your bill asks me to pay "
+                f"{m(e['bill_balance'])} in Medicare cost sharing.")
     return f.title + "."
 
 

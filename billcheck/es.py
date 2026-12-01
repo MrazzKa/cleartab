@@ -250,6 +250,23 @@ def es(f: Finding) -> tuple[str, str, str] | None:
                 "debe seguirlo.",
                 "Guarde este EOB. Si el proveedor le envía una factura por estos servicios, no la pague: llame a la "
                 "oficina de facturación y dé el número de reclamación del EOB.")
+    if r == "ahcccs_billing":
+        return ("A los miembros de AHCCCS normalmente no se les puede cobrar por atención cubierta",
+                "Las reglas de Arizona dicen que un proveedor registrado con AHCCCS debe aceptar el pago de AHCCCS o "
+                "de su plan como pago total. No puede pedirle que pague, enviarlo a cobranza ni reportarlo a una "
+                "agencia de crédito, salvo pocos casos: su copago, un servicio que usted aceptó pagar por escrito antes "
+                "(no cubierto, no autorizado o fuera de la red), dinero que su otro seguro le pagó a usted, o si no "
+                "tenía cobertura en esa fecha.",
+                "No pague todavía. Llame a la oficina de facturación, dé su número de AHCCCS y pida que le cobren a su "
+                "plan de AHCCCS. Pregunte si usted firmó algo aceptando pagar. Si le siguen cobrando, llame a servicios "
+                "para miembros de su plan de AHCCCS.")
+    if r == "qmb_billing":
+        return ("Con QMB, no le pueden cobrar deducibles, coseguros ni copagos de Medicare",
+                "Las personas en el programa de Beneficiario Calificado de Medicare (QMB) no deben nada del costo "
+                "compartido de Medicare. Todo proveedor de Medicare debe cumplirlo, aunque no acepte Medicaid, y debe "
+                "devolver lo que cobró. Usted no puede aceptar pagarlo. Puede aplicarse un copago pequeño de Medicaid.",
+                "No pague el deducible ni el coseguro de Medicare. Diga a la oficina de facturación que usted es QMB y "
+                "muestre su tarjeta de Medicaid o QMB. Si le siguen cobrando, llame al 1-800-MEDICARE.")
     return None
 
 

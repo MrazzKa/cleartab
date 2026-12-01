@@ -274,3 +274,10 @@ Each phase appends a summary of at most 15 lines.
 - Arizona 2025: 16.1% of 8,988,391 in-network claims denied; 0.77 internal appeals per 100 denials; 40.2% of
   appeals overturned (2024: 20.1%, 0.78, 30.4%). Insurer denial rates from about 10% to 50%.
 - The denial page shows the 2025 Arizona numbers with the CMS link.
+
+## "You can't be billed for this": AHCCCS and Medicare QMB (2026-12-01)
+- New question in the bill check (insured path): AHCCCS, Medicare + QMB, or neither.
+- Rule protected_billing: AHCCCS members may not be billed by registered providers except the listed exceptions
+  (A.A.C. R9-22-702); QMB members may not be billed Medicare cost sharing by any Medicare provider (CMS MLN7936176,
+  Sept 2025). Warning with the balance at stake, a letter paragraph citing the rule, Spanish text.
+- Tests: 57 passed (1 needs the database); ruff, eslint and tsc clean.

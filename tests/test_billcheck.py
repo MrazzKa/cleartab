@@ -496,3 +496,18 @@ def test_collection_letter_rules():
     assert late.items[0].key == "dispute_late"
     court = col.assess("court")
     assert court.items[0].level == "urgent" and any("stepuptojustice" in u for _, u in court.sources)
+
+
+def test_protected_billing_ahcccs_and_qmb():
+    from billcheck.models import Bill, CheckRequest, Context
+    from billcheck.rules import check
+    bill = Bill(provider_type="facility", balance_due=640.0, patient_payments=0, lines=[])
+    r = check(CheckRequest(context=Context(program="ahcccs"), bill=bill))
+    f = next(x for x in r.findings if x.rule == "ahcccs_billing")
+    assert f.severity == "warning" and f.amount_at_stake == 640.0 and "R9-22-702" in r.letter
+    q = check(CheckRequest(context=Context(program="qmb"), bill=bill))
+    assert any(x.rule == "qmb_billing" for x in q.findings) and "Qualified Medicare Beneficiary" in q.letter
+    none = check(CheckRequest(context=Context(), bill=bill))
+    assert not any(x.rule in ("ahcccs_billing", "qmb_billing") for x in none.findings)
+    zero = check(CheckRequest(context=Context(program="ahcccs"), bill=Bill(provider_type="facility", balance_due=0)))
+    assert not any(x.rule == "ahcccs_billing" for x in zero.findings)
