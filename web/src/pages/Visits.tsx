@@ -9,7 +9,28 @@ import { useT } from '../i18n'
 // nothing is sent to the server except photos the user chooses to have read.
 type Kind = 'bill' | 'eob' | 'receipt'
 interface Doc { id: string; kind: Kind; provider: string; amount: number | null; date: string; balances?: PlanBalance[] }
-interface Visit { id: string; title: string; date: string; docs: Doc[] }
+interface Action { id: string; kind: ActionKind; date: string; who: string; ref: string; note: string }
+interface Visit { id: string; title: string; date: string; docs: Doc[]; actions?: Action[] }
+
+// Follow-up tracker: what the person did, and when to check back. The day counts are reminders drawn from the rules
+// ClearTab uses elsewhere (HIPAA 30 days for records, 60 days for an appeal decision on care already given), or a
+// practical default where no rule sets one; each comes with the next step if nothing happens.
+type ActionKind = 'call' | 'letter' | 'records' | 'appeal' | 'assistance' | 'collector'
+const ACTIONS: Record<ActionKind, { label: string; days: number; next: string }> = {
+  call: { label: 'Called the billing office', days: 14,
+    next: 'Call again and ask for a supervisor. If it is still not fixed, send the dispute letter.' },
+  letter: { label: 'Sent a dispute letter', days: 30,
+    next: 'Call to confirm they received it and ask that the account stay on hold while they review it.' },
+  records: { label: 'Asked for itemized bill or billing records', days: 30,
+    next: 'HIPAA generally gives them 30 days. If nothing arrives, ask again in writing; you can also file a complaint with the HHS Office for Civil Rights.' },
+  appeal: { label: 'Filed an appeal with my insurer', days: 60,
+    next: 'For care you already had, the insurer must decide within 60 days (30 for care not yet given). Call them; if the appeal is denied, ask for an external review.' },
+  assistance: { label: 'Applied for financial assistance', days: 30,
+    next: 'Call to check the status, and ask them to pause collections while they review your application.' },
+  collector: { label: 'Disputed a debt with a collector', days: 30,
+    next: 'The collector must stop collecting until it sends you proof. If it keeps calling without proof, you can file a complaint with the CFPB.' },
+}
+const addDays = (iso: string, n: number) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10)
 
 const KEY = 'cleartab-visits'
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -297,6 +318,8 @@ export default function Visits() {
             </details>
           )}
 
+          <FollowUps visit={visit} update={update} />
+
           <section className="card stack">
             <h2>{t('Reminders and sharing')}</h2>
             <div className="row">
@@ -317,3 +340,51 @@ const STATUS: Record<Line['status'], string> = {
   wait_eob: 'Wait: your insurer has not sent the EOB yet', wait_bill: 'No bill yet', paid: 'Nothing to pay',
 }
 const KIND: Record<Kind, string> = { bill: 'Bill', eob: 'EOB', receipt: 'Payment receipt' }
+
+function FollowUps({ visit, update }: { visit: Visit; update: (fn: (v: Visit) => Visit) => void }) {
+  const t = useT()
+  const today = new Date().toISOString().slice(0, 10)
+  const [f, setF] = useState<{ kind: ActionKind; date: string; who: string; ref: string; note: string }>({ kind: 'call', date: today, who: '', ref: '', note: '' })
+  const actions = [...(visit.actions ?? [])].sort((a, b) => addDays(a.date, ACTIONS[a.kind].days).localeCompare(addDays(b.date, ACTIONS[b.kind].days)))
+  const add = () => {
+    update((v) => ({ ...v, actions: [...(v.actions ?? []), { id: uid(), ...f }] }))
+    setF({ ...f, who: '', ref: '', note: '' })
+  }
+  return (
+    <section className="card stack">
+      <h2>{t('What I did and when to check back')}</h2>
+      <p className="small muted">{t('Write down every call and letter, with the date and a reference number. Following up is often what gets a bill fixed.')}</p>
+      {actions.length > 0 && (
+        <ul className="stack" style={{ listStyle: 'none', padding: 0 }}>
+          {actions.map((a) => {
+            const due = addDays(a.date, ACTIONS[a.kind].days)
+            const late = due <= today
+            return (
+              <li key={a.id} className={`finding ${late ? 'warning' : 'info'}`} style={{ paddingLeft: 12 }}>
+                <b>{t(ACTIONS[a.kind].label)}</b> <span className="small muted">{a.date}{a.who && ` · ${a.who}`}{a.ref && ` · #${a.ref}`}</span>
+                {a.note && <p className="small">{a.note}</p>}
+                <p className="small"><b>{late ? t('Check back now:') : t('Check back by {d}:', { d: due })}</b> {t(ACTIONS[a.kind].next)}</p>
+                <div className="row">
+                  <button type="button" className="ghost" onClick={() => ics(t(ACTIONS[a.kind].label), new Date(Date.parse(due)), t(ACTIONS[a.kind].next))}>{t('Add a reminder')}</button>
+                  <button type="button" className="ghost" onClick={() => update((v) => ({ ...v, actions: (v.actions ?? []).filter((x) => x.id !== a.id) }))}>{t('Remove')}</button>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      <div className="grid2">
+        <label className="field">{t('What did you do?')}
+          <select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as ActionKind })}>
+            {(Object.keys(ACTIONS) as ActionKind[]).map((k) => <option key={k} value={k}>{t(ACTIONS[k].label)}</option>)}
+          </select>
+        </label>
+        <label className="field">{t('Date')}<input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></label>
+        <label className="field">{t('Who you talked to')}<input value={f.who} onChange={(e) => setF({ ...f, who: e.target.value })} /></label>
+        <label className="field">{t('Reference number')}<input value={f.ref} onChange={(e) => setF({ ...f, ref: e.target.value })} /></label>
+      </div>
+      <label className="field">{t('What they said')}<input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></label>
+      <div><button type="button" onClick={add}>{t('Add to my log')}</button></div>
+    </section>
+  )
+}

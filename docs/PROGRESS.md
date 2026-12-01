@@ -290,3 +290,7 @@ Each phase appends a summary of at most 15 lines.
   ground truth. On clean rendered images both gemma-4-31b-it and our non-AI reader extract 100% of fields
   (3,497 of 3,497 on the confirmatory set), so clean images do not separate the readers. research/r2/degrade.py
   makes reproducible phone-style copies (rotation, perspective, shadow, blur, noise, JPEG) at two levels.
+- My visits: follow-up log ("What I did and when to check back"). Each call, letter, records request, appeal,
+  assistance application or collector dispute gets a check-back date (HIPAA 30 days for records, 60 days for an
+  appeal decision on care already given, practical defaults elsewhere), the next step if nothing happens, and a
+  calendar reminder. Stored only on the device. English and Spanish.
